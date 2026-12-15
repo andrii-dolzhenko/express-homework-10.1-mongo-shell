@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11243d">
+  <meta name="description" content="Verified Mongo Shell coursework: CRUD, aggregation and index execution plans.">
+  <title>Mongo Shell | Express Homework 10.1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Express Studio home">
+        <span class="brand-mark" aria-hidden="true">E10.1</span>
+        <span class="brand-copy"><strong>Express Studio</strong><small>EXPRESS / HOMEWORK 10.1 / MONGO SHELL</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#operations">CRUD</a><a href="#aggregation">Aggregation</a><a href="#indexes">Indexes</a><a href="#evidence">Evidence</a>
+      </nav>
+      <div class="theme-form" role="group" aria-label="Color scheme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="main">
+    <aside class="preview-banner"><strong>Static preview</strong> · Captured results from December 15, 2026. No live database connection or mutations. Run the Mongo Shell script locally to reproduce the exercise.</aside>
+    <section class="hero" aria-labelledby="title">
+      <div><p class="eyebrow">MONGOSH · LMS HOMEWORK 69.1</p>
+        <h1 id="title">Data operations,<br>made visible.</h1>
+        <p class="lead">Explore the lifecycle of five student records, aggregation pipelines and the effect of a unique index on query execution.</p>
+        <div class="chips"><span>MongoDB 8.0</span><span>mongosh 2.14.3</span><span>CRUD</span><span>Aggregation</span><span>Unique index</span></div>
+      </div>
+      <div class="decoration" aria-hidden="true"><span class="decoration-ring"></span><span class="decoration-center">E10.1</span></div>
+    </section>
+    <dl class="metrics"><div><dt>Requirements</dt><dd>12/12</dd></div><div><dt>Full executions</dt><dd>2/2</dd></div><div><dt>Final documents</dt><dd>4</dd></div><div><dt>Scan reduction</dt><dd>50%</dd></div></dl>
+    <section class="panel" id="operations" aria-labelledby="operations-title">
+      <p class="eyebrow">01 · BASIC OPERATIONS</p><h2 id="operations-title">Assignment collection</h2>
+      <p class="muted">studentDB.assignments · Five inserted, one updated, one deleted.</p>
+      <div class="two-columns">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Initial dataset"><table><caption>Initial dataset</caption><thead><tr><th scope="col">Name</th><th scope="col">Subject</th><th scope="col">Score</th></tr></thead><tbody>
+          <tr><td>Alice Morgan</td><td>JavaScript</td><td>92</td></tr><tr><td>Andrew Miller</td><td>JavaScript</td><td>78</td></tr><tr><td>Emma Wilson</td><td>Databases</td><td>84</td></tr><tr><td>Daniel Brown</td><td>Databases</td><td>68</td></tr><tr><td>Sophia Davis</td><td>Networks</td><td>75</td></tr>
+        </tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Final dataset"><table><caption>Final dataset</caption><thead><tr><th scope="col">Name</th><th scope="col">Subject</th><th scope="col">Score</th></tr></thead><tbody>
+          <tr><td>Alice Morgan</td><td>JavaScript</td><td>92</td></tr><tr><td>Andrew Miller</td><td>JavaScript</td><td>83</td></tr><tr><td>Emma Wilson</td><td>Databases</td><td>84</td></tr><tr><td>Sophia Davis</td><td>Networks</td><td>75</td></tr>
+        </tbody></table></div>
+      </div>
+      <p class="note">Initial scores above 80: Alice and Emma. Andrew: 78 → 83 using <code>$inc</code>. Daniel (68) removed. Projection returns only name and score.</p>
+    </section>
+    <div class="two-columns section-grid">
+      <section class="panel" id="aggregation" aria-labelledby="aggregation-title"><p class="eyebrow">02 · AGGREGATION</p><h2 id="aggregation-title">Average by subject</h2><p class="muted">Calculated after the update and deletion.</p>
+        <div class="bar-row"><span>JavaScript</span><meter min="0" max="100" value="87.5" aria-label="JavaScript average score">87.5</meter><strong>87.5</strong></div>
+        <div class="bar-row"><span>Databases</span><meter min="0" max="100" value="84" aria-label="Databases average score">84</meter><strong>84</strong></div>
+        <div class="bar-row"><span>Networks</span><meter min="0" max="100" value="75" aria-label="Networks average score">75</meter><strong>75</strong></div>
+        <p class="note"><code>$group</code> → <code>$avg</code> → <code>$match</code>. Networks is excluded by the strict threshold above 75.</p>
+      </section>
+      <section class="panel" id="indexes" aria-labelledby="indexes-title"><p class="eyebrow">03 · INDEX ANALYSIS</p><h2 id="indexes-title">Fewer documents examined</h2><p class="muted"><code>{ name: /^A/ }</code> · Alice and Andrew</p>
+        <div class="bar-row"><span>Before</span><meter min="0" max="4" value="4" aria-label="Documents examined before index">4</meter><strong>4</strong></div>
+        <div class="bar-row"><span>Automatic</span><meter min="0" max="4" value="2" aria-label="Documents examined after index">2</meter><strong>2</strong></div>
+        <div class="bar-row"><span>Hinted</span><meter min="0" max="4" value="2" aria-label="Documents examined with hint">2</meter><strong>2</strong></div>
+        <p class="note"><code>COLLSCAN</code> → <code>FETCH / IXSCAN</code>. Each query returned two documents. Indexed plans examined three keys. Duplicate name rejected: E11000. No latency improvement claim.</p>
+      </section>
+    </div>
+    <section class="panel" id="evidence" aria-labelledby="evidence-title"><p class="eyebrow">04 · VERIFICATION</p><h2 id="evidence-title">Execution evidence</h2><p class="muted">Captured output excerpts, not a live terminal.</p>
+      <pre>TASK 1: ALL CHECKS PASSED
+TASK 2: ALL CHECKS PASSED
+TASK 3: ALL CHECKS PASSED
+HOMEWORK 10.1: ALL REQUIREMENTS PASSED</pre>
+      <ul class="checks"><li>Mandatory operations: 7/7</li><li>Optional aggregation: 2/2</li><li>Optional indexing: 3/3</li><li>Existing collection protection: PASS</li><li>Guarded reset and repeatability: PASS</li><li>Final document and index counts: PASS</li></ul>
+      <div class="links"><a href="results/execution-output.txt">Full execution output ↗</a><a href="results/protection-output.txt">Protection check ↗</a><a href="results/repeatability-output.txt">Repeatability output ↗</a><a href="https://github.com/andrii-dolzhenko/express-homework-10.1-mongo-shell">Source repository ↗</a></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>Copyright © 2026 Andrii Dolzhenko.</span></div></footer>
+</body>
+</html>

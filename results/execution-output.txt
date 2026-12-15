@@ -1,0 +1,230 @@
+
+--- 1.1 Database ---
+studentDB
+
+--- 1.2 Create collection ---
+{
+  ok: 1
+}
+
+--- 1.3 Insert documents ---
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('6b20e1ec610aa15ba1123942'),
+    '1': ObjectId('6b20e1ec610aa15ba1123943'),
+    '2': ObjectId('6b20e1ec610aa15ba1123944'),
+    '3': ObjectId('6b20e1ec610aa15ba1123945'),
+    '4': ObjectId('6b20e1ec610aa15ba1123946')
+  }
+}
+[
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123942'),
+    name: 'Alice Morgan',
+    subject: 'JavaScript',
+    score: 92
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123943'),
+    name: 'Andrew Miller',
+    subject: 'JavaScript',
+    score: 78
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123944'),
+    name: 'Emma Wilson',
+    subject: 'Databases',
+    score: 84
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123945'),
+    name: 'Daniel Brown',
+    subject: 'Databases',
+    score: 68
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123946'),
+    name: 'Sophia Davis',
+    subject: 'Networks',
+    score: 75
+  }
+]
+
+--- 1.4 Scores above 80 ---
+[
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123942'),
+    name: 'Alice Morgan',
+    subject: 'JavaScript',
+    score: 92
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123944'),
+    name: 'Emma Wilson',
+    subject: 'Databases',
+    score: 84
+  }
+]
+
+--- 1.5 Increase score ---
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+{
+  _id: ObjectId('6b20e1ec610aa15ba1123943'),
+  name: 'Andrew Miller',
+  subject: 'JavaScript',
+  score: 83
+}
+
+--- 1.6 Delete lowest score ---
+{
+  _id: ObjectId('6b20e1ec610aa15ba1123945'),
+  name: 'Daniel Brown',
+  subject: 'Databases',
+  score: 68
+}
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+
+--- 1.7 Projection ---
+[
+  {
+    name: 'Alice Morgan',
+    score: 92
+  },
+  {
+    name: 'Andrew Miller',
+    score: 83
+  },
+  {
+    name: 'Emma Wilson',
+    score: 84
+  },
+  {
+    name: 'Sophia Davis',
+    score: 75
+  }
+]
+
+TASK 1: ALL CHECKS PASSED
+
+--- 2.1 Average score by subject ---
+[
+  {
+    subject: 'JavaScript',
+    averageScore: 87.5
+  },
+  {
+    subject: 'Databases',
+    averageScore: 84
+  },
+  {
+    subject: 'Networks',
+    averageScore: 75
+  }
+]
+
+--- 2.2 Average score above 75 ---
+[
+  {
+    subject: 'JavaScript',
+    averageScore: 87.5
+  },
+  {
+    subject: 'Databases',
+    averageScore: 84
+  }
+]
+
+TASK 2: ALL CHECKS PASSED
+
+--- 3.1 Unique name index ---
+unique_student_name
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      name: 1
+    },
+    name: 'unique_student_name',
+    unique: true
+  }
+]
+
+--- 3.2 Names starting with A ---
+[
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123942'),
+    name: 'Alice Morgan',
+    subject: 'JavaScript',
+    score: 92
+  },
+  {
+    _id: ObjectId('6b20e1ec610aa15ba1123943'),
+    name: 'Andrew Miller',
+    subject: 'JavaScript',
+    score: 83
+  }
+]
+
+--- 3.3 Index execution plans ---
+[
+  {
+    scenario: 'Before index',
+    stages: [
+      'COLLSCAN'
+    ],
+    returned: 2,
+    documentsExamined: 4,
+    keysExamined: 0,
+    executionTimeMillis: 0
+  },
+  {
+    scenario: 'After index',
+    stages: [
+      'FETCH',
+      'IXSCAN'
+    ],
+    returned: 2,
+    documentsExamined: 2,
+    keysExamined: 3,
+    executionTimeMillis: 0
+  },
+  {
+    scenario: 'Explicit index hint',
+    stages: [
+      'FETCH',
+      'IXSCAN'
+    ],
+    returned: 2,
+    documentsExamined: 2,
+    keysExamined: 3,
+    executionTimeMillis: 0
+  }
+]
+{
+  automaticIndexUsed: true,
+  hintedDocumentReductionPercent: 50
+}
+
+--- Unique constraint verification ---
+Duplicate name rejected: E11000
+
+TASK 3: ALL CHECKS PASSED
+
+HOMEWORK 10.1: ALL REQUIREMENTS PASSED
